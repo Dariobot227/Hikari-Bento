@@ -25,10 +25,10 @@
               </li>
             </ul>
             <div class="user_option">
-              <a href="" class="user_link">
+              <a href="{% url 'book' %}" class="user_link" aria-label="Book a table" title="Book a table">
                 <i class="fa fa-user" aria-hidden="true"></i>
               </a>
-              <a class="cart_link" href="#">
+              <a class="cart_link" href="{% url 'menu' %}" aria-label="Browse menu" title="Browse menu">
                 <svg version="1.1" id="Capa_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 456.029 456.029" style="enable-background:new 0 0 456.029 456.029;" xml:space="preserve">
                   <g>
                     <g>
@@ -82,8 +82,9 @@
                   </g>
                 </svg>
               </a>
-              <form class="form-inline">
-                <button class="btn  my-2 my-sm-0 nav_search-btn" type="submit">
+              <form class="form-inline" method="get" action="{% url 'menu' %}" role="search">
+                <input class="form-control mr-sm-2" type="search" name="q" placeholder="Search menu" aria-label="Search menu">
+                <button class="btn my-2 my-sm-0 nav_search-btn" type="submit" aria-label="Search">
                   <i class="fa fa-search" aria-hidden="true"></i>
                 </button>
               </form>
