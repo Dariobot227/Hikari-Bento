@@ -111,7 +111,14 @@ elif DATABASE_URL:
     # Supabase's transaction pooler does not support persistent prepared statements.
     if "pooler.supabase.com" in DATABASES["default"].get("HOST", ""):
         DATABASES["default"].setdefault("OPTIONS", {})["prepare_threshold"] = 0
+elif os.environ.get("VERCEL") == "1":
+    # Never let a hosted deployment silently use an ephemeral SQLite database.
+    # If the Supabase integration is disconnected or misconfigured, fail loudly.
+    raise ImproperlyConfigured(
+        "POSTGRES_URL (or DATABASE_URL) must be configured for Vercel deployments."
+    )
 else:
+    # SQLite is only the local development default.
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
