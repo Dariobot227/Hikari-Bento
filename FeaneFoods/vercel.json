@@ -1,0 +1,15 @@
+{
+  "buildCommand": "DJANGO_SKIP_DATABASE=true python manage.py collectstatic --noinput",
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "staticfiles/**",
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/api/index"
+    }
+  ]
+}
