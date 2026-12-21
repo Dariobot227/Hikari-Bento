@@ -77,12 +77,28 @@ WSGI_APPLICATION = "FeaneFoods.wsgi.application"
 ASGI_APPLICATION = "FeaneFoods.asgi.application"
 
 # Vercel injects DATABASE_URL at runtime. Local development can use SQLite.
-DATABASE_URL = os.environ.get("DATABASE_URL")
-if DATABASE_URL:
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+SKIP_DATABASE = os.environ.get("DJANGO_SKIP_DATABASE", "false").lower() == "true"
+
+# Static collection and automated template checks do not need a live database.
+# Use SQLite only for those build/check commands, never as a silent production fallback.
+if SKIP_DATABASE:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "build.sqlite3",
+        }
+    }
+elif DATABASE_URL:
+    if not DATABASE_URL.startswith(("postgres://", "postgresql://")):
+        raise ImproperlyConfigured(
+            "DATABASE_URL must be a valid PostgreSQL URI beginning with "
+            "postgresql://. Update the Vercel environment variable."
+        )
     DATABASES = {
         "default": dj_database_url.parse(
             DATABASE_URL,
-            conn_max_age=0,  # Serverless instances should not hold long-lived DB connections.
+            conn_max_age=0,
             conn_health_checks=True,
             ssl_require=True,
         )
