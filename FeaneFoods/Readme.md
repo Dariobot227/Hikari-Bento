@@ -1,70 +1,79 @@
 # Hikari Bento Restaurant Website
 
-A modern, fully functional restaurant website built with **Django**. Users can view the menu, book tables, and contact the restaurant. The project focuses on backend functionality, form handling, and database integration, while maintaining a clean and responsive frontend.
+Hikari Bento is a Django restaurant website for browsing the menu and making table reservations. The Django application uses PostgreSQL on Supabase and is deployed as a Python Function on Vercel.
 
+## Stack
 
+- Python 3.12
+- Django 6.0.1
+- PostgreSQL on Supabase
+- Django templates, Bootstrap, jQuery
+- Vercel Python Functions and WhiteNoise static files
 
-## Table of Contents
+## Project layout
 
-- [Demo](#demo)
-- [Features](#features)
-- [Technologies Used](#technologies-used)
-- [Project Structure](#project-structure)
-- [Setup & Installation](#setup--installation)
-- [Usage](#usage)
-- [Security Considerations](#security-considerations)
-- [Contributing](#contributing)
-- [License](#license)
+- `FeaneFoods/`: Django project settings, URL configuration and WSGI application.
+- `FeanePlace/`: restaurant models, forms, views, admin and tests.
+- `templates/`: Django HTML templates.
+- `static/`: CSS, JavaScript, fonts and static images.
+- `api/index.py`: Vercel request entrypoint.
+- `vercel.json`: Vercel build, static asset inclusion and request routing.
 
----
+## Local setup
 
-## Demo
+Run these commands from this directory (the directory containing `manage.py`):
 
-> You can optionally include a screenshot or link to the live site here.
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
 
-![Hikari Bento Demo](./FeaneFoods/static/images/hero-bg.jpg)
+Create a local `.env` file with `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=true`, and optionally `DATABASE_URL`. Never commit the `.env` file or share database passwords in chat.
 
----
+For local development without `DATABASE_URL`, Django uses a local SQLite database.
 
-## Features
+## Database setup
 
-- **Table Booking:** Users can book tables with date, time, and number of guests.
-- **Menu Section:** Showcases menu items with images, prices, and categories.
-- **Contact Form:** Users can send messages to the restaurant.
-- **Client Testimonials:** Carousel to display customer feedback.
-- **Admin Panel:** Manage reservations, messages, and menu items via Django Admin.
-- **CSRF Protection & Input Validation:** Secure form submissions with Django’s built-in protections.
+The hosted application uses the Supabase PostgreSQL connection string in the `DATABASE_URL` environment variable. In Vercel, configure `DATABASE_URL` for Production and Preview. Use the Supabase Session Pooler connection string for serverless workloads unless the deployment environment supports direct IPv6 database connections.
 
----
+Apply Django migrations from a trusted terminal after setting `DATABASE_URL` in that terminal:
 
-## Technologies Used
+```powershell
+python manage.py migrate
+python manage.py check
+python manage.py test
+```
 
-- **Backend:** Django 6.0.1  
-- **Frontend:** HTML5, CSS3, Bootstrap 4, jQuery  
-- **Database:** SQLite for testing  PostgreSQL for production 
-- **Version Control:** Git, GitHub  
-- **Other Tools:** Font Awesome, Owl Carousel  
+Do not put the database password in source code, a commit, or a public client-side variable.
 
----
+## Vercel deployment
 
-## Project Structure
+The Vercel project root directory should be `FeaneFoods`. The project uses the Django framework preset and the included `vercel.json` configuration. Vercel installs packages from `requirements.txt`, runs `collectstatic`, and sends page requests to the WSGI function.
 
-```text
-FeaneFoods/
-├── FeaneFoods/         # Django project folder
-│   ├── settings.py     # Django settings (sensitive, ignored in GitHub)
-│   ├── urls.py
-│   └── wsgi.py
-├── FeanePlace/         # Django app
-│   ├── models.py       # Reservation, Contact, MenuItem models
-│   ├── views.py        # Views for pages & form handling
-│   ├── forms.py        # ModelForms for Reservation & Contact
-│   ├── urls.py
-│   └── admin.py
-├── templates/          # HTML templates
-│   ├── index.html
-│   ├── about.html
-│   ├── menu.html
-│   └── book.html
-├── static/             # CSS, JS, images, fonts
-└── manage.py           # Django management script
+Required Vercel environment variables:
+
+- `DJANGO_SECRET_KEY`: generated secret, configured for Production, Preview and Development.
+- `DATABASE_URL`: Supabase PostgreSQL URI, configured for Production and Preview.
+- `DJANGO_ALLOWED_HOSTS`: optional comma-separated host allowlist; defaults include Vercel domains.
+- `CSRF_TRUSTED_ORIGINS`: optional comma-separated HTTPS origins; defaults include Vercel domains.
+
+## Static files and uploads
+
+WhiteNoise serves collected static assets. Uploaded menu images are different from static assets: Vercel's function filesystem is ephemeral. Before accepting new menu-image uploads in production, configure persistent object storage (for example, a private Supabase Storage bucket with an authenticated upload flow). Do not rely on local `MEDIA_ROOT` for permanent production uploads.
+
+## Tests
+
+```powershell
+python manage.py check
+python manage.py test
+python manage.py collectstatic --noinput
+```
+
+## Main features
+
+- Browse the menu and filter by category.
+- Search menu items by name, description or category.
+- Submit a table reservation from the home page or booking page.
+- Manage categories, menu items, reservations and contact records through Django Admin.
