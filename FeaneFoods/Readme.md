@@ -36,7 +36,7 @@ For local development without `DATABASE_URL`, Django uses a local SQLite databas
 
 ## Database setup
 
-The hosted application uses the Supabase PostgreSQL connection string in the `DATABASE_URL` environment variable. In Vercel, configure `DATABASE_URL` for Production and Preview. Use the Supabase Session Pooler connection string for serverless workloads unless the deployment environment supports direct IPv6 database connections.
+The hosted application uses the `POSTGRES_URL` connection string supplied automatically by the Vercel Marketplace Supabase integration. `DATABASE_URL` is retained only as a fallback for manual setups. In Vercel, configure `DATABASE_URL` for Production and Preview. Use the Supabase Session Pooler connection string for serverless workloads unless the deployment environment supports direct IPv6 database connections.
 
 Apply Django migrations from a trusted terminal after setting `DATABASE_URL` in that terminal:
 
@@ -55,7 +55,8 @@ The Vercel project root directory should be `FeaneFoods`. The project uses Verce
 Required Vercel environment variables:
 
 - `DJANGO_SECRET_KEY`: generated secret, configured for Production, Preview and Development.
-- `DATABASE_URL`: Supabase PostgreSQL URI, configured for Production and Preview.
+- `POSTGRES_URL`: Supabase PostgreSQL URI automatically supplied by the Vercel Marketplace integration (preferred).
+- `DATABASE_URL`: optional fallback for local/manual setups; it is not required when `POSTGRES_URL` is present.
 - `DJANGO_ALLOWED_HOSTS`: optional comma-separated host allowlist; defaults include Vercel domains.
 - `CSRF_TRUSTED_ORIGINS`: optional comma-separated HTTPS origins; defaults include Vercel domains.
 
