@@ -1,56 +1,60 @@
-from django.shortcuts import render, redirect
-from .forms import Reservationform, Reservationpageform
-from .models import MenuItem, Category
 from django.contrib import messages
+from django.db.models import Q
+from django.shortcuts import redirect, render
+
+from .forms import Reservationform, Reservationpageform
+from .models import Category, MenuItem
+
+
+def _menu_context(query=""):
+    """Build menu data and optionally filter it using a visitor's search term."""
+    menu_items = MenuItem.objects.filter(is_available=True).select_related("category")
+    if query:
+        menu_items = menu_items.filter(
+            Q(name__icontains=query)
+            | Q(description__icontains=query)
+            | Q(category__name__icontains=query)
+        )
+    return {
+        "menu_items": menu_items,
+        "categories": Category.objects.all(),
+        "search_query": query,
+    }
+
 
 def home_page(request):
-    # Handle reservation form submission
-    if request.method == 'POST':
+    if request.method == "POST":
         form = Reservationform(request.POST)
         if form.is_valid():
             form.save()
-            messages.success(request, 'Your reservation has been made successfully!')
-            return redirect('index')
-        else:
-            messages.error(request, 'There was an error with your reservation. Please check the form and try again.')
+            messages.success(request, "Your reservation has been made successfully!")
+            return redirect("index")
+        messages.error(request, "Please correct the errors below and try again.")
     else:
         form = Reservationform()
 
-    # Fetch menu items and categories for menu partial
-    menu_items = MenuItem.objects.all()
-    categories = Category.objects.all()
-
-    context = {
-        'form': form,
-        'menu_items': menu_items,
-        'categories': categories,
-    }
-    messages.success(request, "Data saved successfully!")
-    return render(request, 'index.html', context)
+    context = _menu_context()
+    context["form"] = form
+    return render(request, "index.html", context)
 
 
 def about_page(request):
-    return render(request, 'about.html')
+    return render(request, "about.html")
+
 
 def menu_page(request):
-    menu_items = MenuItem.objects.all()
-    categories = Category.objects.all()
-    context = {
-        'menu_items': menu_items,  # pass them to the template
-        'categories': categories,
-    }
-    return render(request, 'menu.html', context)
- 
+    query = request.GET.get("q", "").strip()
+    return render(request, "menu.html", _menu_context(query))
+
+
 def reservation_page(request):
-    if request.method == 'POST':
+    if request.method == "POST":
         form = Reservationpageform(request.POST)
         if form.is_valid():
             form.save()
-            messages.success(request, 'Your reservation has been made successfully!')   
-            return redirect('index')
-        else:
-            messages.error(request, 'There was an error with your reservation. Please check the form and try again.')
-    else: #GET request
-        form = Reservationpageform() 
-
-    return render(request, 'book.html', {'form': form })  
+            messages.success(request, "Your reservation has been made successfully!")
+            return redirect("index")
+        messages.error(request, "Please correct the errors below and try again.")
+    else:
+        form = Reservationpageform()
+    return render(request, "book.html", {"form": form})
