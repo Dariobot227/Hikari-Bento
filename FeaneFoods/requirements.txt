@@ -1,0 +1,5 @@
+Django==6.0.1
+dj-database-url>=2.3,<4
+psycopg[binary]>=3.2,<4
+Pillow>=11,<13
+whitenoise>=6.8,<7
