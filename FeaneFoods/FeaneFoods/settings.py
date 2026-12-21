@@ -76,8 +76,13 @@ TEMPLATES = [
 WSGI_APPLICATION = "FeaneFoods.wsgi.application"
 ASGI_APPLICATION = "FeaneFoods.asgi.application"
 
-# Vercel injects DATABASE_URL at runtime. Local development can use SQLite.
-DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+# The Vercel Marketplace Supabase integration supplies POSTGRES_URL.
+# Keep DATABASE_URL as a fallback for local/manual setups, but prefer the
+# integration-managed variable so an old manual value cannot override it.
+DATABASE_URL = (
+    os.environ.get("POSTGRES_URL", "").strip()
+    or os.environ.get("DATABASE_URL", "").strip()
+)
 SKIP_DATABASE = os.environ.get("DJANGO_SKIP_DATABASE", "false").lower() == "true"
 
 # Static collection and automated template checks do not need a live database.
