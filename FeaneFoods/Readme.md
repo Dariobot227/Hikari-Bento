@@ -50,7 +50,7 @@ Do not put the database password in source code, a commit, or a public client-si
 
 ## Vercel deployment
 
-The Vercel project root directory should be `FeaneFoods`. The project uses the Django framework preset and the included `vercel.json` configuration. Vercel installs packages from `requirements.txt`, runs `collectstatic`, and sends page requests to the WSGI function.
+The Vercel project root directory should be `FeaneFoods`. The project uses Vercel's generic Python framework preset and the included `vercel.json` configuration; Django is served through the Python Function in `api/index.py`. Vercel installs packages from `requirements.txt`, runs `collectstatic`, and sends page requests to the WSGI function.
 
 Required Vercel environment variables:
 
